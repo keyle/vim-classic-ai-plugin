@@ -54,7 +54,7 @@
 "   let g:ai_thinking = 'max'   " low|medium|high|max|xhigh|minimal|none
 "   let g:ai_nitro = 1             " 1 => provider sort=throughput (fastest)
 "   let g:ai_response_height = 42  " height of the Markdown answer window;
-"                                " unset/0/negative => &lines - 25 (auto,
+"                                " unset/0/negative => 50% of &lines (auto,
 "                                " computed when the answer opens)
 "   let g:ai_prompt_height = 5     " height of the :Ai question prompt window
 "   " API key is read ONLY from the environment variable
@@ -74,13 +74,13 @@ let g:ai_model = get(g:, 'ai_model', 'meta/muse-ember')
 let g:ai_thinking = get(g:, 'ai_thinking', 'max')
 let g:ai_reasoning_max_tokens = get(g:, 'ai_reasoning_max_tokens', 0)
 let g:ai_temperature = get(g:, 'ai_temperature', 0.7)
-let g:ai_max_tokens = get(g:, 'ai_max_tokens', 4096)
+let g:ai_max_tokens = get(g:, 'ai_max_tokens', 512000000)
 let g:ai_nitro = get(g:, 'ai_nitro', 1)
 let g:ai_provider_sort = get(g:, 'ai_provider_sort', '')
 let g:ai_provider_order = get(g:, 'ai_provider_order', [])
 let g:ai_api_url = get(g:, 'ai_api_url', 'https://openrouter.ai/api/v1/chat/completions')
 let g:ai_prompt_height = get(g:, 'ai_prompt_height', 5)
-" 0/negative (or unset) => auto: &lines - 25, computed when the answer
+" 0/negative (or unset) => auto: 50% of &lines, computed when the answer
 " window opens, so it tracks the terminal size instead of a fixed 42.
 " A positive number fixes the height in lines.
 let g:ai_response_height = get(g:, 'ai_response_height', 0)
@@ -459,15 +459,14 @@ function! s:ApplyReplace(line1, line2, resp_text) abort
 endfunction
 
 " Height: a positive g:ai_response_height fixes the window in lines;
-" 0/negative (the default) is auto — &lines - 25, so Vim keeps 25 lines
-" for the code window and the answer takes the rest of the screen,
-" whatever the terminal size. Clamped to >= 1 and to the available
-" screen space (minus the windows already shown) so a tiny screen
-" cannot make the split fail.
+" 0/negative (the default) is auto — 50% of &lines, so the response
+" window takes half the screen height, whatever the terminal size.
+" Clamped to >= 1 and to the available screen space (minus the
+" windows already shown) so a tiny screen cannot make the split fail.
 function! s:ResponseHeight() abort
   let l:height = g:ai_response_height
   if type(l:height) != type(0) || l:height <= 0
-    let l:height = &lines - 25
+    let l:height = &lines / 2
   endif
   if l:height < 1
     let l:height = 1
